@@ -447,7 +447,7 @@ fetch(DB+q.get('k')+'/tex/'+q.get('s')+'.json').then(r=>r.json()).then(t=>t?with
  // ── 12/11 «스트로크 방향이나 엑센트도 같이 — 자꾸 앱을 안 보고 유튜브를 보게 돼»: 기타 줄에 피킹 방향(⊓ 다운 / V 업)과 강세(>)를 자동으로 표시
  //  방향: 파워코드(낮은 줄 2~3음) = 모두 다운 · 그 밖 = 박 위치 기준 교대(8분이면 정박 ⊓·엇박 V, 16분이 섞인 마디는 16분 단위) · 셋잇단 등 격자 밖은 표시 안 함
  //  강세: 한 마디 안 8분 1·4·7번째 자리에 소리가 다 있으면(3+3+2 리듬) 그 셋 + 엇박에서 시작해 4분음표 이상 끄는 음(당김음). 끄기 = localStorage at_pk='0'
- api.scoreLoaded.on(sc=>{try{if(localStorage.getItem('at_pk')==='0')return;const M=alphaTab.model;
+ api.scoreLoaded.on(sc=>{try{if(localStorage.getItem('at_pk')!=='1')return;const M=alphaTab.model; // 12/11 «유튜브 스트로크랑 다르게 그린 것 같아, 읽은 거만» → 자동 규칙은 꺼 둠(at_pk='1'일 때만)
   sc.tracks.forEach(t=>{if(t.staves.some(st=>st.isPercussion)||!t.staves.some(st=>st.tuning&&st.tuning.length===6))return;
    t.staves.forEach(st=>st.bars.forEach(bar=>{const mb=bar.masterBar,len=mb.calculateDuration(),bs=[];
     bar.voices.forEach(v=>v.beats.forEach(b=>{if(b.isRest||!b.notes.length||b.notes.every(n=>n.isTieDestination))return;bs.push(b)}));if(!bs.length)return;
@@ -750,7 +750,7 @@ if(document.getElementById('fs'))document.getElementById('fs').onclick=()=>{cons
  document.addEventListener('click',e=>{if(mp.classList.contains('on')&&!mp.contains(e.target)&&e.target!==mb){mp.classList.remove('on');mb.classList.remove('on')}},true)}
 // 새 버전 자동 적용(10/27 «폰이 시작하면 아이패드만 까딱» — 오래 열어 둔 아이패드가 옛 코드로 돌던 것으로 보임):
 //  돌아올 때·1분마다 서버의 at.html 버전을 보고, 다르면 연주 중이 아닐 때 새로고침
-const ATVER='20261211a';
+const ATVER='20261211b';
 // 화면 아래 손잡이 옆에 버전을 작게(기기마다 새 버전인지 눈으로 확인)
 {const f=document.getElementById('foot');if(f){const v=document.createElement('small');v.id='ver';v.textContent='v'+ATVER.slice(4);v.style.cssText='position:absolute;right:4px;font:600 10px ui-monospace,monospace;color:#55555a';f.appendChild(v)}}
 {const chk=()=>{if(window.api&&api.playerState===1)return;fetch('at.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const ATVER='([^']+)'/);
