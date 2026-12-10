@@ -455,7 +455,7 @@ fetch(DB+q.get('k')+'/tex/'+q.get('s')+'.json').then(r=>r.json()).then(t=>t?with
     const tres=len===3840&&on.has(0)&&on.has(1440)&&on.has(2880);
     const dense=bs.length>=6,tabOnly=st.showStandardNotation===false; // 듬성듬성한 단음 멜로디(리드)는 손 가는 대로라 표시 안 함 — 코드·파워코드·촘촘한 리프만
     bs.forEach(b=>{const p=P(b),ch=b.notes.length>=2;if(!ch&&!dense)return;const pw=ch&&b.notes.length<=3&&b.notes.every(n=>n.realValue<60);
-     if(p%u===0)b.pickStroke=pw?M.PickStroke.Down:((p/u)%2===0?M.PickStroke.Down:M.PickStroke.Up);
+     if(p%u===0&&b.pickStroke===M.PickStroke.None)b.pickStroke=pw?M.PickStroke.Down:((p/u)%2===0?M.PickStroke.Down:M.PickStroke.Up);
      const acc=(tres&&(p===0||p===1440||p===2880))||(p%960!==0&&p%240===0&&b.playbackDuration>=960);
      if(!acc)return;b.notes.forEach(n=>{if(!n.isTieDestination&&n.accentuated===M.AccentuationType.None)n.accentuated=M.AccentuationType.Normal});
      if(tabOnly&&!b.text)b.text='>'})}))})}catch(e){console.warn('pick',e)}}); // 탭만 보는 줄은 강세 기호가 안 그려져서 글자 «>»로
