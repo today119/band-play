@@ -25,7 +25,7 @@ h2{font-size:15px;margin:18px 2px 8px;display:flex;justify-content:space-between
 //   악보함 목록(band_play_lib 루트 읽기)은 관리자만(band_play_admin/{uid}=true) · 각 악보함 안은 원래대로 키를 알면 누구나 읽기
 const FBC={apiKey:'AIzaSyBWAAeuN_bwwrY2R1NupXLwT4ECPhyivo0',authDomain:'matchmaker-28187.firebaseapp.com',projectId:'matchmaker-28187',appId:'1:640935869730:web:893abadb93ae3e949df97b',databaseURL:'https://matchmaker-28187-default-rtdb.asia-southeast1.firebasedatabase.app'};
 const DB=FBC.databaseURL+'/',DEFK='cfinph2riiRuxxtqTv87VFIq';
-const PN={vocal:'🎤 보컬',g1:'🎸 기타1',g2:'🎸 기타2',bass:'🎸 베이스',keys:'🎹 키보드',drums:'🥁 드럼'},PO=Object.keys(PN);
+const PN={vocal:'🎤 보컬',g1:'🎸 기타1',g2:'🎸 기타2',g3:'🎸 기타3',bass:'🎸 베이스',keys:'🎹 키보드',drums:'🥁 드럼'},PO=Object.keys(PN);
 const SN0={butterfly:'버터플라이',redsunset:'붉은노을',smileboy:'Smile Boy'};
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L=[],Q='';

@@ -27,7 +27,7 @@ a.go{display:inline-block;margin-top:8px;background:#111;color:#fff;text-decorat
 //   band_play_req = 관리자만 읽기(band_play_admin/{uid}=true, 콘솔/CLI로만 추가) · band_play_req_st = 누구나 읽기
 //   ?mock=1 → 가짜 자료로 화면만(로그인 없이)
 const FBC={apiKey:'AIzaSyBWAAeuN_bwwrY2R1NupXLwT4ECPhyivo0',authDomain:'matchmaker-28187.firebaseapp.com',projectId:'matchmaker-28187',appId:'1:640935869730:web:893abadb93ae3e949df97b',databaseURL:'https://matchmaker-28187-default-rtdb.asia-southeast1.firebasedatabase.app'};
-const PN={vocal:'보컬',g1:'기타1',g2:'기타2',bass:'베이스',keys:'키보드',drums:'드럼'};
+const PN={vocal:'보컬',g1:'기타1',g2:'기타2',g3:'기타3',bass:'베이스',keys:'키보드',drums:'드럼'};
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let REQ={},ST={},BN={},F='all';
 const pad=n=>String(n).padStart(2,'0'),dt=t=>{if(!t)return'-';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};

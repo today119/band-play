@@ -169,7 +169,7 @@ const actx=()=>{try{return api&&api.player&&api.player.output&&api.player.output
 let api=null;
 const DB='https://matchmaker-28187-default-rtdb.asia-southeast1.firebasedatabase.app/band_play_lib/';
 // 같은 곡의 다른 파트(곡_파트 이름)를 골라 보기 — 원곡 기준점은 곡 단위로 공유
-const SONG=(q.get('s')||'').split('_')[0],PN={vocal:'🎤 보컬',g1:'🎸 기타1',g2:'🎸 기타2',bass:'🎸 베이스',keys:'🎹 키보드',drums:'🥁 드럼'};
+const SONG=(q.get('s')||'').split('_')[0],PN={vocal:'🎤 보컬',g1:'🎸 기타1',g2:'🎸 기타2',g3:'🎸 기타3',bass:'🎸 베이스',keys:'🎹 키보드',drums:'🥁 드럼'};
 const SN={butterfly:'🦋 버터플라이',redsunset:'🌅 붉은노을',smileboy:'😊 Smile Boy'};
 // 새로 그려 올린 곡 이름 = 악보함 nm/{곡}
 Promise.all([fetch(DB+q.get('k')+'/tex.json?shallow=true').then(r=>r.json()),fetch(DB+q.get('k')+'/nm.json').then(r=>r.json()).catch(()=>null)]).then(([o,nm])=>{Object.entries(nm||{}).forEach(([a,b])=>{if(!SN[a])SN[a]='🎵 '+b});const all=Object.keys(o||{}),order=Object.keys(PN);
@@ -184,7 +184,7 @@ Promise.all([fetch(DB+q.get('k')+'/tex.json?shallow=true').then(r=>r.json()),fet
   try{const pp=$('pt').value.split('_')[1],b=JSON.parse(localStorage.getItem('band_play_band'));localStorage.setItem('at_part',pp);if(b){b.part=pp;localStorage.setItem('band_play_band',JSON.stringify(b))}}catch(e){}location.search=q.toString()}}).catch(()=>{});
 const CDN='https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.8.4/dist/';
 // 원본 밴드 악보처럼 맨 위에 보컬 줄(멜로디+가사)을 같이 보여 줌 — 보컬 소리는 끔(10/25 «각 악보에 노래 가사도»)
-const PART=(q.get('s')||'').split('_')[1]||'',STF={g1:'tabs',g2:'score tabs',bass:'score tabs',keys:'score',drums:'score'};
+const PART=(q.get('s')||'').split('_')[1]||'',STF={g1:'tabs',g2:'score tabs',g3:'score tabs',bass:'score tabs',keys:'score',drums:'score'};
 const withVocal=tex=>PART==='vocal'||q.get('lyr')==='0'?Promise.resolve([tex,false]):fetch(DB+q.get('k')+'/tex/'+SONG+'_vocal.json').then(r=>r.json()).then(v=>{
   if(!v)return [tex,false];let part=tex.slice(tex.indexOf('\\track')).replace('\n.\n','\n');
   if(!/\\staff/.test(part.split('\n').slice(0,4).join('\n'))){const nl=part.indexOf('\n');part=part.slice(0,nl+1)+'\\staff {'+(STF[PART]||'score tabs')+'}\n'+part.slice(nl+1)}
@@ -210,13 +210,13 @@ function unroll(tex,arr){try{
  if(bad)return null;return {tex:out.join('\n'),ord,n:N}}catch(e){console.warn('unroll',e);return null}}
 // 🎶 반주(노래방, 10/27 «보컬 개인 연습할 때 전 세션 연주음이 들리면 — 노래방처럼»): 다른 파트 줄을 소리용으로 뒤에 붙임(화면엔 내 악보만)
 //  보컬은 기본 켬, 다른 파트도 버튼으로 켤 수 있음. 합주방(모두 각자 소리)에서는 겹치니까 안 씀
-const TPN={'Vocal':'vocal','Guitar 1':'g1','Guitar 2':'g2','Bass':'bass','Keyboard':'keys','Drums':'drums'};
+const TPN={'Vocal':'vocal','Guitar 1':'g1','Guitar 2':'g2','Guitar 3':'g3','Bass':'bass','Keyboard':'keys','Drums':'drums'};
 window.__errs=[];{const P=m=>{window.__errs.push(String(m).slice(0,160));if(window.__errs.length>20)window.__errs.shift()};addEventListener('error',e=>P('E '+(e.message||'')+' @'+(e.filename||'').slice(-30)+':'+e.lineno));addEventListener('unhandledrejection',e=>P('R '+(e.reason&&(e.reason.message||e.reason))));const ow=console.warn,oe=console.error;console.warn=(...a)=>{P('W '+a.join(' '));ow.apply(console,a)};console.error=(...a)=>{P('C '+a.join(' '));oe.apply(console,a)}}
 const MRK='at_mr_'+PART,JAM=(()=>{try{return JSON.parse(localStorage.getItem('band_play_mode'))==='jam'}catch(e){return false}})();
 let MRJ=(()=>{try{return localStorage.getItem('at_mrj')==='1'}catch(e){return false}})();
 let MR=(()=>{try{const v=localStorage.getItem(MRK);return v==null?PART==='vocal':v==='1'}catch(e){return PART==='vocal'}})();
 const withBand=([tex,voc])=>{const nShow=voc?2:1;if(!tex)return [tex,voc,0]; // 늘 붙여 두고 켜기·끄기는 소리만(10/27 «누르면 새로고침처럼 튕겨야 되나?»)
- const others=['vocal','g1','g2','bass','keys','drums'].filter(p=>p!==PART&&!(p==='vocal'&&voc));
+ const others=['vocal','g1','g2','g3','bass','keys','drums'].filter(p=>p!==PART&&!(p==='vocal'&&voc));
  return Promise.all(others.map(p=>fetch(DB+q.get('k')+'/tex/'+SONG+'_'+p+'.json').then(r=>r.json()).catch(()=>null))).then(L=>{let add='';
   L.forEach(v=>{if(typeof v==='string'&&v.includes('\\track'))add+='\n'+v.slice(v.indexOf('\\track')).replace('\n.\n','\n')});
   return add?[tex.replace(/\s*$/,'\n')+add,voc,nShow]:[tex,voc,0]})};
@@ -277,7 +277,7 @@ fetch(DB+q.get('k')+'/tex/'+q.get('s')+'.json').then(r=>r.json()).then(t=>t?with
  const rows=sc=>{const n=perRow(),L=window.SECROWS&&EVEN?window.SECROWS.flatMap(c=>{const r=[];while(c>0){r.push(Math.min(n,c));c-=n}return r}):[]; // 섹션마다 새 줄
   sc.defaultSystemsLayout=n;sc.systemsLayout=L.slice();sc.tracks.forEach(t=>{t.defaultSystemsLayout=n;t.systemsLayout=L.slice()});sc.masterBars.forEach(m=>m.displayScale=1);return n};
  api=new alphaTab.AlphaTabApi($('at'),{core:{fontDirectory:CDN+'font/',tex:true},
-  display:{staveProfile:alphaTab.StaveProfile[voc&&!q.get('v')?'Default':q.get('v')||({vocal:'Score',g1:'Tab',g2:'ScoreTab',bass:'ScoreTab',keys:'Score',drums:'Score'})[(q.get('s')||'').split('_')[1]]||'Tab']??alphaTab.StaveProfile.Default,scale:zsc(),layoutMode:'page',systemsLayoutMode:EVEN?1:0},
+  display:{staveProfile:alphaTab.StaveProfile[voc&&!q.get('v')?'Default':q.get('v')||({vocal:'Score',g1:'Tab',g2:'ScoreTab',g3:'ScoreTab',bass:'ScoreTab',keys:'Score',drums:'Score'})[(q.get('s')||'').split('_')[1]]||'Tab']??alphaTab.StaveProfile.Default,scale:zsc(),layoutMode:'page',systemsLayoutMode:EVEN?1:0},
   notation:{rhythmMode:alphaTab.TabRhythmMode.ShowWithBars},
   player:{enablePlayer:true,enableCursor:true,enableAnimatedBeatCursor:true,soundFont:CDN+'soundfont/sonivox.sf2',scrollElement:document.scrollingElement,scrollOffsetY:-110,scrollMode:alphaTab.ScrollMode.Off}});
  window.api=api;let C0={};
@@ -566,7 +566,7 @@ fetch(DB+q.get('k')+'/tex/'+q.get('s')+'.json').then(r=>r.json()).then(t=>t?with
  async function join(c){room=c;if(window.__applyMR)window.__applyMR();setTimeout(fillChk,2500);LSet('room',c);LSet('jr',c);$('rbox').hidden=true;if(typeof barName==='function')barName();else{BL('rm','back','합주방 '+c);$('rm').classList.add('on')}await clockSync();
   if(es)es.close();es=new EventSource(RDB+c+'/at.json');es.addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')run=m.data;else if(run){run[m.path.slice(1)]=m.data}apply()})}
  // 합주방(=밴드 코드) 멤버 줄의 최근 접속(t, 1분마다 갱신)+이 방 ping으로 «지금 방에 있는 기기» → 맡은 파트를 빼고 남는 파트는 번호가 가장 앞인 기기가 채움
- const PARTS=['vocal','g1','g2','bass','keys','drums'],PNK={vocal:'보컬',g1:'기타1',g2:'기타2',bass:'베이스',keys:'키보드',drums:'드럼'};
+ const PARTS=['vocal','g1','g2','g3','bass','keys','drums'],PNK={vocal:'보컬',g1:'기타1',g2:'기타2',g3:'기타3',bass:'베이스',keys:'키보드',drums:'드럼'};
  async function fillChk(){let f=[];if(room){try{const [m,pg]=await Promise.all(['m','ping'].map(x=>fetch(RDB+room+'/'+x+'.json').then(r=>r.json())));
    if(m){const now=Date.now()+off2,act=Object.keys(m).filter(c=>c!==cid&&m[c]&&m[c].t>now-150000&&pg&&pg[c]>now-12*3600e3);
     const cov=new Set([PART,...act.map(c=>m[c].part)]);if([cid,...act].sort()[0]===cid)f=PARTS.filter(p=>!cov.has(p))}}catch(e){}}
@@ -750,7 +750,7 @@ if(document.getElementById('fs'))document.getElementById('fs').onclick=()=>{cons
  document.addEventListener('click',e=>{if(mp.classList.contains('on')&&!mp.contains(e.target)&&e.target!==mb){mp.classList.remove('on');mb.classList.remove('on')}},true)}
 // 새 버전 자동 적용(10/27 «폰이 시작하면 아이패드만 까딱» — 오래 열어 둔 아이패드가 옛 코드로 돌던 것으로 보임):
 //  돌아올 때·1분마다 서버의 at.html 버전을 보고, 다르면 연주 중이 아닐 때 새로고침
-const ATVER='20261211b';
+const ATVER='20261212a';
 // 화면 아래 손잡이 옆에 버전을 작게(기기마다 새 버전인지 눈으로 확인)
 {const f=document.getElementById('foot');if(f){const v=document.createElement('small');v.id='ver';v.textContent='v'+ATVER.slice(4);v.style.cssText='position:absolute;right:4px;font:600 10px ui-monospace,monospace;color:#55555a';f.appendChild(v)}}
 {const chk=()=>{if(window.api&&api.playerState===1)return;fetch('at.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const ATVER='([^']+)'/);
