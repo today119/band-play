@@ -578,6 +578,11 @@ fetch(DB+q.get('k')+'/tex/'+q.get('s')+'.json').then(r=>r.json()).then(t=>t?with
  const go=(tp,sp2,noCi)=>{const i=CIon()&&!noCi?ciInfo():{n:0,ms:0};return put({on:true,at:Math.round(sNow()+1500+i.ms),tp:Math.max(0,tp),sp:sp2,song:SONG,by:cid,ci:i.ms,cn:i.n})};
  $('p').onclick=()=>{if(!room)return soloPP();if(run&&run.on&&run.song===SONG)put({on:false,tp:Math.round(api.timePosition),song:SONG,by:cid});else go(api.timePosition,sp)};
  $('h').onclick=()=>{if(!room)return api.stop();put({on:false,tp:0,song:SONG,by:cid})};
+ // 12/14 «합주 중 아이패드로 악보를 누르면 거기서부터» — 합주 모드에선 눌러 옮긴 자리가 «합주 위치 맞추기»에 1~2초 만에 되돌려졌음.
+ //  → 재생 중 악보(음표·마디)를 누르면 그 자리를 방 전체의 새 기준으로 보냄(지금 바로 이어서, 카운트인 없이). 멈춤 중엔 커서만 옮기고 ▶ 때 거기서 시작(원래대로)
+ {let tapT=0;api.beatMouseUp.on(()=>{if(room&&run&&run.on&&run.song===SONG&&sNow()>run.at)tapT=performance.now()+1500});
+  api.playerPositionChanged.on(e=>{if(!e.isSeek||!tapT||performance.now()>tapT)return;tapT=0;if(!(room&&run&&run.on&&run.song===SONG))return;
+   const v={on:true,at:Math.round(sNow()),tp:Math.round(e.currentTime),sp:run.sp||sp,song:SONG,by:cid,ci:0,cn:0};run=v;apply();put(v);$('st').textContent='👆 여기서부터 — 방 전체가 따라와요';setTimeout(()=>{if($('st').textContent.startsWith('👆'))$('st').textContent=''},2500)})}
  const S0=S;S=d=>{const o=sp,on=room&&run&&run.on,w=on?want():0;S0(d);if(on)go(w*o/sp,sp,1)}; // 빠르기가 바뀌면 시간축도 바뀜(o/sp배)
  $('dn').onclick=()=>S(-0.05);$('up').onclick=()=>S(0.05);
  // ── 🎸 밴드(10/26 «밴드 개설하고 가입하면 매번 방 번호 넣을 필요 없잖아») — 밴드 = 늘 같은 합주 방. 한 번 가입하면 열 때마다 자동 입장
@@ -750,7 +755,7 @@ if(document.getElementById('fs'))document.getElementById('fs').onclick=()=>{cons
  document.addEventListener('click',e=>{if(mp.classList.contains('on')&&!mp.contains(e.target)&&e.target!==mb){mp.classList.remove('on');mb.classList.remove('on')}},true)}
 // 새 버전 자동 적용(10/27 «폰이 시작하면 아이패드만 까딱» — 오래 열어 둔 아이패드가 옛 코드로 돌던 것으로 보임):
 //  돌아올 때·1분마다 서버의 at.html 버전을 보고, 다르면 연주 중이 아닐 때 새로고침
-const ATVER='20261212a';
+const ATVER='20261214a';
 // 화면 아래 손잡이 옆에 버전을 작게(기기마다 새 버전인지 눈으로 확인)
 {const f=document.getElementById('foot');if(f){const v=document.createElement('small');v.id='ver';v.textContent='v'+ATVER.slice(4);v.style.cssText='position:absolute;right:4px;font:600 10px ui-monospace,monospace;color:#55555a';f.appendChild(v)}}
 {const chk=()=>{if(window.api&&api.playerState===1)return;fetch('at.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const ATVER='([^']+)'/);
